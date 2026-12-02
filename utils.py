@@ -176,3 +176,18 @@ def detect_anomalies(df):
                       "cat": d["category"].astype("category").cat.codes})
     d["anomaly"] = IsolationForest(contamination=0.08, random_state=42).fit_predict(X) == -1
     return d
+
+# ---------- Admin ----------
+def is_admin():
+    try:
+        admins = list(st.secrets.get("ADMIN_USERS", []))
+    except Exception:
+        admins = []
+    return st.session_state.get("user") in admins
+
+
+def admin_stats():
+    with conn() as c:
+        users = c.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        exp = c.execute("SELECT COUNT(*) FROM expenses").fetchone()[0]
+    return users, exp
