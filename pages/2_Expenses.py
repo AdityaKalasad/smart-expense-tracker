@@ -2,8 +2,8 @@ from datetime import date
 
 import streamlit as st
 from style import banner
-from utils import (CATEGORIES, add_expense, delete_expense, get_expenses, load_sample,
-                   predict_category, require_login)
+from utils import (CATEGORIES, add_expense, admin_stats, delete_expense, get_expenses, is_admin,
+                   load_sample, predict_category, require_login)
 
 st.set_page_config(page_title="Expenses", page_icon="🧾", layout="wide")
 require_login()
@@ -42,9 +42,12 @@ st.divider()
 df = get_expenses(user)
 
 if df.empty:
-    if st.button("Load sample data (for demo)"):
-        load_sample(user)
-        st.rerun()
+    if is_admin():
+        if st.button("Load sample data (admin only)"):
+            load_sample(user)
+            st.rerun()
+    else:
+        st.info("No expenses yet. Add your first expense above 👆")
 else:
     f1, f2 = st.columns([2, 1])
     cats = f1.multiselect("Filter by category", CATEGORIES)
@@ -56,3 +59,9 @@ else:
         if st.button("Delete"):
             delete_expense(user, del_id)
             st.rerun()
+
+if is_admin():
+    with st.expander("🛡️ Admin panel"):
+        users, exp = admin_stats()
+        st.metric("Registered users", users)
+        st.metric("Total expenses stored", exp)
